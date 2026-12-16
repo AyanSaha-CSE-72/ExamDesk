@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
+}
+
+.font-bengali {
+  font-family: "Noto Sans Bengali", "Inter", ui-sans-serif, sans-serif;
+}
+
+/* Subtle studio scrollbars */
+.studio-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+/* Realistic crisp paper elevation on the preview desk */
+.omr-paper-shadow {
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 18px 42px -12px rgba(15, 23, 42, 0.16);
+}
+
+/* Subtle optical scan-line sweep shown briefly when grading a sheet */
+@keyframes omr-scan-sweep {
+  0% {
+    top: 0%;
+    opacity: 0.9;
+  }
+  50% {
+    top: 96%;
+    opacity: 1;
+  }
+  100% {
+    top: 0%;
+    opacity: 0.9;
+  }
+}
+
+.omr-scan-laser {
+  animation: omr-scan-sweep 1.2s ease-in-out infinite;
+}
+
+/* Subtle drafting-desk surface behind the A4 sheet & scanner canvas */
+.omr-desk-surface {
+  background-color: #e9ecf0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Exact A4 sheet container (screen & print shared base) */
+.omr-sheet {
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  color-adjust: exact;
+}
+
+/* Dedicated print-only roots stay hidden on screen */
+.omr-print-only,
+.result-cards-print-only {
+  display: none;
+}
+
+/* Printable Result Card A4 page */
+.result-card-page {
+  width: 210mm;
+  min-height: 296mm;
+  box-sizing: border-box;
+  background: #ffffff;
+  padding: 11mm 12mm;
+  display: flex;
+  flex-direction: column;
+  gap: 8mm;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  color-adjust: exact;
+}
+
+/* ==========================================================================
+   Clean A4 Portrait Print Rules — prints ONLY the active print target
+   (either the single-page OMR sheet OR the multi-page Result Cards)
+   ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Hide all dashboard navigation bars, sidebars, toolbars, modals, and toasts */
+  .app-screen-shell,
+  .no-print,
+  nav,
+  header.app-header,
+  aside {
+    display: none !important;
+  }
+
+  /* Mode 1 (default): Single-page unscaled A4 OMR Sheet */
+  html:not([data-print-mode="result-cards"]),
+  html:not([data-print-mode="result-cards"]) body,
+  html:not([data-print-mode="result-cards"]) #root {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 0 !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+  }
+
+  html:not([data-print-mode="result-cards"]) .omr-print-only {
+    display: block !important;
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 210mm !important;
+    height: 296.8mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  html:not([data-print-mode="result-cards"]) .omr-print-only .omr-sheet {
+    width: 210mm !important;
+    height: 296.8mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    transform: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  html:not([data-print-mode="result-cards"]) .result-cards-print-only {
+    display: none !important;
+  }
+
+  /* Mode 2: Multi-page A4 Student Result Cards */
+  html[data-print-mode="result-cards"],
+  html[data-print-mode="result-cards"] body,
+  html[data-print-mode="result-cards"] #root {
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  html[data-print-mode="result-cards"] .omr-print-only {
+    display: none !important;
+  }
+
+  html[data-print-mode="result-cards"] .result-cards-print-only {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  html[data-print-mode="result-cards"] .result-card-page {
+    width: 210mm !important;
+    height: 296.5mm !important;
+    min-height: 296.5mm !important;
+    max-height: 296.5mm !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  html[data-print-mode="result-cards"] .result-card-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}
